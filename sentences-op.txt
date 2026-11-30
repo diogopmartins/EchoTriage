@@ -4,7 +4,7 @@
 -- ROUTINE - Request has been triaged as ROUTINE.
 -- FOLLOW UP - Request has been triaged as follow up.
 -- BUBBLE ECHO accepted. Please book only after the TTE results are ready. Do not book TTE and bubble on the same day. Thank you
--- TOE accepted - request came from consultant cardiologist.
+-- TOE accepted - requested by consultant cardiologist.
 -- Accepted contrast - a request was made by the heart failure team, Cardiology, Stroke or Oncology doctors.
 -- Paediatric echo.
 
