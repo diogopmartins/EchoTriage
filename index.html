@@ -1073,6 +1073,7 @@
         function getOpPosterRegion(text) {
             const t = text.toLowerCase();
             if (t.includes('unable to accept gp requests for echocardiography for paediatric patients')) return null;
+            if (t.startsWith('toe rejected')) return null;
             if (t.includes('unchanged murmur')) return OP_POSTER_REGIONS.murmur;
             if (t.includes('vasovagal') || t.includes('palpitations without') || t.includes('ectopy')) return OP_POSTER_REGIONS.palp;
             if (t.includes('anticoagulation')) return OP_POSTER_REGIONS.mass;
@@ -1210,6 +1211,7 @@
                 { key: 'routine', label: 'Routine', color: 'green' },
                 { key: 'followup', label: 'Follow up', color: '#008B8B' },
                 { key: 'bubble', label: 'Bubble echo', color: '#FF69B4' },
+                { key: 'toe', label: 'TOE', color: '#FF69B4' },
                 { key: 'paediatric', label: 'Paediatric echo', color: '#8B4513' },
                 { key: 'rejected', label: 'Rejected', color: '#0066CC' }
             ]
@@ -1220,7 +1222,8 @@
         // Same category rules as the sentence colours in loadSentences
         function getTriageCategory(text, mode) {
             if (mode === 'OP') {
-                if (text.includes('REJECTED') || text.startsWith('This request has been rejected')) return 'rejected';
+                if (text.includes('REJECTED') || text.startsWith('This request has been rejected') || text.startsWith('TOE rejected')) return 'rejected';
+                if (text.startsWith('TOE accepted')) return 'toe';
                 if (text.startsWith('Paediatric echo')) return 'paediatric';
                 if (text.includes('FOLLOW UP')) return 'followup';
                 if (text.includes('BUBBLE ECHO')) return 'bubble';
@@ -1343,7 +1346,7 @@
         function createSentenceClickHandler(textContent) {
             return function(event) {
                 const category = getTriageCategory(textContent, currentMode);
-                const cdcApplies = currentMode === 'OP' && !['rejected', 'bubble', 'paediatric'].includes(category);
+                const cdcApplies = currentMode === 'OP' && !['rejected', 'bubble', 'toe', 'paediatric'].includes(category);
                 // Show the popup when asking for previous echo or Not for CDC
                 if (includePreviousEcho || cdcApplies) {
                     const cdcOnly = !includePreviousEcho;
@@ -1677,12 +1680,15 @@
                                 rejected: 'blue',
                                 followup: 'teal',
                                 bubble: 'pink',
+                                toe: 'pink',
                                 paediatric: 'paediatric',
                                 urgent: 'red',
                                 soon: 'amber',
                                 routine: 'green'
                             };
-                            sentence.classList.add(`sentence-${categoryColours[category]}`);
+                            // TOE options (accepted and rejected) share the bubble echo pink
+                            const colour = textContent.startsWith('TOE ') ? 'pink' : categoryColours[category];
+                            sentence.classList.add(`sentence-${colour}`);
                         } else {
                             // IP mode: PURPLE PATHWAY, RED PATHWAY, AMBER PATHWAY, GREEN PATHWAY, REJECTED
                             // IMPORTANT: Check GREEN PATHWAY before REJECTED since some GREEN sentences contain "rejected" text
@@ -1731,7 +1737,7 @@
                         if (mode === 'OP') {
                             pathwayType = category === 'rejected' ? 'rejected' :
                                          textContent.includes('FOLLOW UP') ? 'followup' :
-                                         textContent.includes('BUBBLE ECHO') ? 'pink' :
+                                         (textContent.includes('BUBBLE ECHO') || category === 'toe') ? 'pink' :
                                          category === 'paediatric' ? 'paediatric' :
                                          textContent.includes('URGENT') ? 'red' :
                                          textContent.includes('SOON') ? 'amber' :
