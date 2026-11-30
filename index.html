@@ -1072,7 +1072,7 @@
 
         function getOpPosterRegion(text) {
             const t = text.toLowerCase();
-            if (t.includes('unable to accept gp requests for echocardiography for paediatric patients')) return null;
+            if (t.includes('gp requests for paediatric echocardiograms')) return null;
             if (t.startsWith('toe rejected')) return null;
             if (t.includes('unchanged murmur')) return OP_POSTER_REGIONS.murmur;
             if (t.includes('vasovagal') || t.includes('palpitations without') || t.includes('ectopy')) return OP_POSTER_REGIONS.palp;
@@ -1222,7 +1222,7 @@
         // Same category rules as the sentence colours in loadSentences
         function getTriageCategory(text, mode) {
             if (mode === 'OP') {
-                if (text.includes('REJECTED') || text.startsWith('This request has been rejected') || text.startsWith('TOE rejected')) return 'rejected';
+                if (text.includes('REJECTED') || text.startsWith('We cannot accept GP requests for paediatric') || text.startsWith('TOE rejected')) return 'rejected';
                 if (text.startsWith('TOE accepted')) return 'toe';
                 if (text.startsWith('Paediatric echo')) return 'paediatric';
                 if (text.includes('FOLLOW UP')) return 'followup';
