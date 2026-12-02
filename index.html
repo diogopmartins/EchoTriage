@@ -1396,6 +1396,8 @@
                     followUpOther.value = '';
                     followUpOther.classList.remove('show');
                     modal.querySelector('.modal-content').classList.toggle('cdc-only', cdcOnly);
+                    // OP must confirm "No previous echo" or enter details, so Skip is IP only
+                    skipBtn.style.display = currentMode === 'OP' ? 'none' : '';
                     modal.classList.add('show');
                     (cdcOnly ? copyBtn : input).focus();
                     
@@ -1496,6 +1498,7 @@
                     
                     // Handle skip - copy without any previous echo information
                     const handleSkip = () => {
+                        if (currentMode === 'OP') return;
                         const choices = getChoices();
                         if (!choices) return;
                         copyToClipboard(textContent, event, true, choices.notForCdc, choices.followUp); // Skip previous echo
