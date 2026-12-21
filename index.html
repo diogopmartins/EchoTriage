@@ -305,6 +305,11 @@
             color: #FFD67A;
         }
 
+        /* Temporarily hidden controls (Skip this step, Ask for previous echo) */
+        .temp-hidden {
+            display: none !important;
+        }
+
         .toggle-container.hidden {
             display: none;
         }
@@ -2030,6 +2035,7 @@
                 // Show/hide expected date toggle based on mode
                 if (currentMode === 'OP') {
                     expectedToggleContainer.classList.add('hidden');
+                    document.getElementById('expectedToggleDivider').classList.add('temp-hidden');
                     includeExpectedDate = false;
                     includeExpectedToggle.checked = false;
                     // OP mode selector: BSE guidelines or OP triage guidance
@@ -2038,6 +2044,7 @@
                     hidePdfZoom();
                     setOpGuidance(false);
                     expectedToggleContainer.classList.remove('hidden');
+                    document.getElementById('expectedToggleDivider').classList.remove('temp-hidden');
                     // Show PDF selector in IP mode
                     pdfSelectorContainer.classList.remove('hidden');
                     updatePDFSelector();
@@ -2216,15 +2223,15 @@
         <div class="author-container">
             <div class="toggles-row">
                 <button class="contacts-btn" id="openContactsBtn">Contacts List</button>
-                <div class="toggle-divider"></div>
-                <div class="toggle-container">
+                <div class="toggle-divider temp-hidden"></div>
+                <div class="toggle-container temp-hidden">
                     <label class="toggle-switch">
                         <input type="checkbox" id="includePreviousEchoToggle" checked>
                         <span class="toggle-slider"></span>
                     </label>
                     <span class="toggle-label">Ask for previous echo</span>
                 </div>
-                <div class="toggle-divider"></div>
+                <div class="toggle-divider" id="expectedToggleDivider"></div>
                 <div class="toggle-container">
                     <label class="toggle-switch">
                         <input type="checkbox" id="includeExpectedToggle">
@@ -2279,7 +2286,7 @@
             <button type="button" class="cdc-option" data-value="cdc-or-hospital">For CDC or Hospital</button>
         </div>
         <div class="modal-buttons">
-            <button class="modal-btn echo-only" id="previousEchoSkip">Skip this step</button>
+            <button class="modal-btn echo-only temp-hidden" id="previousEchoSkip">Skip this step</button>
             <button class="modal-btn echo-only" id="previousEchoCancel">No previous echo</button>
             <button class="modal-btn echo-only" id="previousEchoConfirm">Add previous echo information</button>
             <button class="modal-btn cdc-only-btn" id="notForCdcCopy">Copy</button>
