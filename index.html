@@ -763,6 +763,78 @@
             background: #1C1C1C;
         }
 
+        /* OP triage guidance: a document page shown in place of the PDF */
+        .op-guidance {
+            position: absolute;
+            inset: 0;
+            display: none;
+            overflow-y: auto;
+            background: #1C1C1C;
+            padding: 16px;
+            box-sizing: border-box;
+            z-index: 10;
+            scrollbar-width: thin;
+            scrollbar-color: #FFD67A #2A2A2A;
+        }
+
+        .pdf-container.guidance-active .op-guidance {
+            display: block;
+        }
+
+        .pdf-container.guidance-active embed,
+        .pdf-container.guidance-active .pdf-error {
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .op-guidance-page {
+            max-width: 720px;
+            margin: 0 auto;
+            background: #FFFFFF;
+            color: #1C1C1C;
+            border-radius: 3px;
+            padding: 32px 40px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+
+        .op-guidance-page h2 {
+            margin: 0 0 4px;
+            font-size: 1.3rem;
+            color: #1C1C1C;
+        }
+
+        .op-guidance-sub {
+            margin: 0 0 18px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #FFD67A;
+            color: #555555;
+            font-size: 0.82rem;
+        }
+
+        .op-guidance-page h3 {
+            margin: 18px 0 6px;
+            font-size: 1rem;
+            color: #8A5A00;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .op-guidance-page ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .op-guidance-page li {
+            margin: 6px 0;
+        }
+
+        @media (max-width: 900px) {
+            .op-guidance { padding: 8px; }
+            .op-guidance-page { padding: 18px 16px; font-size: 0.85rem; }
+        }
+
         /* PDF selector button group styling */
         .pdf-selector-container {
             display: flex;
@@ -1103,6 +1175,15 @@
             if (t.includes('clinical question') || t.includes('efficient triage') || t.includes('recent echo') || t.includes('no significant clinical change')) return IP_POLICY_REGIONS.rejectCriteria;
             if (t.includes('green pathway') && t.includes('re-request as op')) return IP_POLICY_REGIONS.colourTriage;
             return null;
+        }
+
+        function setOpGuidance(show) {
+            const pdfContainer = document.querySelector('.pdf-container');
+            const guidance = document.getElementById('opGuidance');
+            if (!pdfContainer || !guidance) return;
+            pdfContainer.classList.toggle('guidance-active', show);
+            guidance.setAttribute('aria-hidden', show ? 'false' : 'true');
+            if (show) guidance.scrollTop = 0;
         }
 
         function hidePdfZoom() {
@@ -1896,8 +1977,21 @@
                     });
                 });
             } else {
-                // OP mode: hide selector (only BSE guidelines available)
-                pdfSelectorContainer.classList.add('hidden');
+                // OP mode: BSE guidelines PDF or the department's OP triage guidance page
+                pdfSelectorButtons.innerHTML = `
+                    <button class="pdf-selector-btn active" data-view="bse">BSE Guidelines</button>
+                    <button class="pdf-selector-btn" data-view="guidance">OP Triage Guidance</button>
+                `;
+                pdfSelectorContainer.classList.remove('hidden');
+
+                pdfSelectorButtons.querySelectorAll('.pdf-selector-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        pdfSelectorButtons.querySelectorAll('.pdf-selector-btn').forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                        hidePdfZoom();
+                        setOpGuidance(this.getAttribute('data-view') === 'guidance');
+                    });
+                });
             }
         }
 
@@ -1936,10 +2030,11 @@
                     expectedToggleContainer.classList.add('hidden');
                     includeExpectedDate = false;
                     includeExpectedToggle.checked = false;
-                    // Hide PDF selector in OP mode (only BSE guidelines available)
-                    pdfSelectorContainer.classList.add('hidden');
+                    // OP mode selector: BSE guidelines or OP triage guidance
+                    updatePDFSelector();
                 } else {
                     hidePdfZoom();
+                    setOpGuidance(false);
                     expectedToggleContainer.classList.remove('hidden');
                     // Show PDF selector in IP mode
                     pdfSelectorContainer.classList.remove('hidden');
@@ -2075,6 +2170,40 @@
         </div>
         <div class="pdf-container">
             <embed src="policy-ip.pdf" type="application/pdf">
+            <div id="opGuidance" class="op-guidance" aria-hidden="true">
+                <article class="op-guidance-page">
+                    <h2>OP Echo Triage Guidance</h2>
+                    <p class="op-guidance-sub">Department guidance for outpatient echo triage</p>
+
+                    <h3>Paeds OP</h3>
+                    <ul>
+                        <li>These must be requested by a Paediatric Dr on site.</li>
+                        <li>Only triage based on what the request has said, we do not use 'routine', 'soon' or 'urgent' for Paed requests.</li>
+                        <li>We do NOT accept GP Direct Access requests for Paeds.</li>
+                        <li>When you reject Paed GP Direct Access requests, please clearly state in the rejection comments on ICE that we do not accept GP Direct Access requests for children and that the GP must refer the child to the Paediatric Services at NGH.</li>
+                    </ul>
+
+                    <h3>Bubble / Contrast</h3>
+                    <ul>
+                        <li>All bubble and contrast echos must have a standard TTE within 12 months prior to accepting the study.</li>
+                        <li>If there is no echo within 12 months, please state this and write 'for double slot'. Vicki will then book a double slot on the bubble/contrast list so we can do the echo prior.</li>
+                        <li>Kathy is happy for us to request a TTE under the original Dr's name on ICE (confirmed by email).</li>
+                    </ul>
+
+                    <h3>DSE</h3>
+                    <ul>
+                        <li>When DSEs are triaged, please clearly state if there is a previous echo and when this was done when you accept the request.</li>
+                        <li>Vicki needs to know for certain Consultants if she needs to book a double slot or not.</li>
+                    </ul>
+
+                    <h3>General</h3>
+                    <ul>
+                        <li>Please can all triaging go directly to Sharon.</li>
+                        <li>If you only triage part of a day, please give this to Sharon and let her know that it is not finished. Please also email the echo team so they know that a specific day is not finished.</li>
+                        <li>We are currently up to date, however if we fall behind again please ensure you change the dates at the top right hand corner of ICE so nothing has been left untriaged. This has happened a few times and is a clinical risk.</li>
+                    </ul>
+                </article>
+            </div>
             <div id="pdfZoomOverlay" class="pdf-zoom-overlay" aria-hidden="true">
                 <div id="pdfZoomCaption" class="pdf-zoom-caption"></div>
                 <div class="pdf-zoom-frame">
