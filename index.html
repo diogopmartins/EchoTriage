@@ -1979,10 +1979,12 @@
             } else {
                 // OP mode: BSE guidelines PDF or the department's OP triage guidance page
                 pdfSelectorButtons.innerHTML = `
-                    <button class="pdf-selector-btn active" data-view="bse">BSE Guidelines</button>
-                    <button class="pdf-selector-btn" data-view="guidance">OP Triage Guidance</button>
+                    <button class="pdf-selector-btn" data-view="bse">BSE Guidelines</button>
+                    <button class="pdf-selector-btn active" data-view="guidance">OP Triage Guidance</button>
                 `;
                 pdfSelectorContainer.classList.remove('hidden');
+                // OP triage guidance is the default view in OP mode
+                setOpGuidance(true);
 
                 pdfSelectorButtons.querySelectorAll('.pdf-selector-btn').forEach(btn => {
                     btn.addEventListener('click', function() {
